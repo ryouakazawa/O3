@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* canvas background */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+/* GIF */
+#gifBtn {
+    width: 220px;
+    margin-top: 100px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#gifBtn:hover {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 10px rgba(255, 80, 120, 0.6));
+}
+
+/* message */
+#message {
+    margin-top: 40px;
+    font-size: 20px;
+    white-space: pre-wrap;
+    min-height: 120px;
+}
+
+/* button */
+#btn {
+    margin-top: 20px;
+    padding: 12px 18px;
+    font-size: 15px;
+    border: 1px solid white;
+    background: transparent;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    display: none;
+
+    animation: glow 1.8s infinite;
+}
+
+@keyframes glow {
+    0% { box-shadow: 0 0 5px rgba(255,80,120,0.2); }
+    50% { box-shadow: 0 0 18px rgba(255,80,120,0.6); }
+    100% { box-shadow: 0 0 5px rgba(255,80,120,0.2); }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<img id="gifBtn" src="mygif.gif">
+
+<div id="message"></div>
+
+<button id="btn">
+Here's what I would like you to listen to for today :) 💖
+</button>
+
+<script>
+/* ================= BACKGROUND ================= */
+
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+/* ❤️ HEARTS */
+let hearts = [];
+for (let i = 0; i < 50; i++) {
+    hearts.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        s: Math.random() * 6 + 3,
+        v: Math.random() * 0.5 + 0.2
+    });
+}
+
+function drawHeart(x,y,s){
+    ctx.beginPath();
+    ctx.fillStyle = "#ff4d6d";
+    ctx.moveTo(x,y);
+    ctx.bezierCurveTo(x,y-s,x-s,y-s,x-s,y);
+    ctx.bezierCurveTo(x-s,y+s,x,y+s*1.5,x,y+s*2);
+    ctx.bezierCurveTo(x,y+s*1.5,x+s,y+s,x+s,y);
+    ctx.bezierCurveTo(x+s,y-s,x,y-s,x,y);
+    ctx.fill();
+}
+
+/* 🌠 STARS */
+let stars = [];
+
+setInterval(() => {
+    for (let i = 0; i < 3; i++) {
+        stars.push({
+            x: Math.random() * canvas.width,
+            y: 0,
+            l: Math.random() * 80 + 40,
+            v: Math.random() * 5 + 3,
+            a: 1
+        });
+    }
+}, 1000);
+
+/* animation */
+function loop() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    /* hearts */
+    hearts.forEach(h => {
+        drawHeart(h.x,h.y,h.s);
+        h.y += h.v;
+
+        if (h.y > canvas.height) {
+            h.y = -10;
+            h.x = Math.random() * canvas.width;
+        }
+    });
+
+    /* stars */
+    stars.forEach((s,i) => {
+        ctx.beginPath();
+        ctx.strokeStyle = "white";
+        ctx.globalAlpha = s.a;
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - s.l, s.y + s.l);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        s.x -= s.v;
+        s.y += s.v;
+        s.a -= 0.02;
+
+        if (s.a <= 0) stars.splice(i,1);
+    });
+
+    requestAnimationFrame(loop);
+}
+loop();
+
+/* ================= TYPEWRITER ================= */
+
+const text = "Hi Czin! Sorry for the cringe-ass background but I thought it looked good eh. lmao. Anyway, I hope you'll have a lovely day ahead. I've been trying to be more creative in terms of making these but it's proving to be quite challenging since I suck. I just hope it works out. 
+
+I want you to know something clearly and without confusion.
+
+No matter what happens between us, no matter how heavy things get, no matter how imperfect we both are in handling life or each other, I am not going anywhere.
+
+I will be here for you. Not just on the easy days, not just when things feel light and simple, but especially on the days when things feel difficult and uncertain. The days when you feel tired of everything, even yourself. The days when you question things or when we don’t fully understand each other.
+
+I am choosing you. Not once, not temporarily, but repeatedly, every time it matters.
+
+And I don’t mean that in a loud or dramatic way. I mean it in a steady way. The kind of choice that stays even when emotions change. The kind that doesn’t disappear when things are inconvenient or complicated.
+
+I know love is not always smooth. I know we will have misunderstandings, moments of silence, and moments where we don’t see eye to eye. But even in those moments, I want you to remember that my intention stays the same. I am here. I am not giving up on you easily. I am not replacing you in my mind when things get hard.
+
+If anything, I want to learn you more. I want to understand you better, even the parts you find hard to explain. And I want you to feel safe enough to just be, without fear of being abandoned when things are not perfect.
+
+So if there ever comes a moment where you feel unsure, I hope this stays with you.
+
+I am here. I am staying. I am choosing you, again and again. I love you baby.";
+let i = 0;
+
+function typeWriter(){
+    if(i < text.length){
+        document.getElementById("message").innerHTML += text[i];
+        i++;
+        setTimeout(typeWriter, 40);
+    } else {
+        document.getElementById("btn").style.display = "inline-block";
+    }
+}
+
+/* ================= INTERACTION ================= */
+
+document.getElementById("gifBtn").onclick = function() {
+    this.style.display = "none";
+    typeWriter();
+};
+
+/* button opens YouTube */
+document.getElementById("btn").onclick = function() {
+    window.open("https://www.youtube.com/watch?v=CDBL_JjoC1M&list=RDCDBL_JjoC1M&start_radio=1", "_blank");
+};
+
+</script>
+
+</body>
+</html>
